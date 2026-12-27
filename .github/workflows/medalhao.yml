@@ -6,7 +6,7 @@ on:
     types: [completed]
   push:
     branches: [main]
-    paths: [medalhao.py, "sql/**", .github/workflows/medalhao.yml]
+    paths: [medalhao.py, "sql/**", "painel/**", "ref/**", .github/workflows/medalhao.yml]
 permissions:
   contents: read
 jobs:

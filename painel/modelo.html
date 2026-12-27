@@ -1,82 +1,154 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Calor, energia e telecom</title>
+<title>Verão no limite</title>
 <style>
-:root{--fundo:#fff;--texto:#1f2430;--suave:#667085;--linha:#e4e7ec;--cinza:#f7f8fa;--neutro:#98a2b3;--calor:#c2410c;--atencao:#b45309;--atencao-bg:#fef3e2;--calor-bg:#fdeee7;--serie:#475467}
-*{box-sizing:border-box}body{margin:0;background:var(--fundo);color:var(--texto);font:15px/1.55 Inter,"Segoe UI",Arial,sans-serif}
-main{max-width:1080px;margin:0 auto;padding:32px 20px 56px}
-h1{font-size:26px;margin:0 0 4px;font-weight:650}h2{font-size:17px;margin:0 0 4px;font-weight:650}
-p{margin:0}.sub{color:var(--suave);font-size:13px}
-header{border-bottom:1px solid var(--linha);padding-bottom:18px;margin-bottom:24px}
-.grade{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:16px}
-.duas{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}@media(max-width:520px){.duas{grid-template-columns:1fr}}
-.cartao{border:1px solid var(--linha);border-radius:10px;padding:18px;min-width:0}
-.num{font-size:30px;font-weight:650;font-variant-numeric:tabular-nums;margin:6px 0 2px}
-.selo{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--cinza);color:var(--suave)}
-.selo.forte{background:var(--calor-bg);color:var(--calor)}.selo.medio{background:var(--atencao-bg);color:var(--atencao)}
-svg{width:100%;height:auto;display:block;margin-top:12px}svg text{font:12px Inter,"Segoe UI",Arial,sans-serif;fill:var(--suave)}
-.rolar{overflow-x:auto}table{border-collapse:collapse;width:100%;margin-top:12px;font-size:14px}
-th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--linha)}th{color:var(--suave);font-weight:600;font-size:12px}
-select{font:inherit;padding:5px 8px;border:1px solid var(--linha);border-radius:6px;background:#fff}
-ul{margin:10px 0 0;padding-left:18px}li{margin-bottom:6px}
-</style></head><body><main>
-<header><h1>Calor, energia e telecom no Brasil</h1>
-<p class="sub">Como o clima se relaciona com o consumo de energia e com as reclamações de falha em telecomunicações. Fontes: ONS, INMET e Anatel.</p>
+:root{--texto:#1f2430;--suave:#667085;--linha:#e4e7ec;--cinza:#f7f8fa;--neutro:#98a2b3;--serie:#475467;--calor:#c2410c;--atencao:#d97706;--calor-bg:#fdeee7;--atencao-bg:#fef3e2}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fff;color:var(--texto);font:16px/1.65 Inter,"Segoe UI",Arial,sans-serif}
+main{max-width:880px;margin:0 auto;padding:0 20px 64px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:0 0 14px;letter-spacing:-.02em}h2{font-size:clamp(22px,3.4vw,28px);line-height:1.25;margin:4px 0 12px;letter-spacing:-.01em}h3{font-size:15px;margin:0}
+p{margin:0 0 12px}.sub{color:var(--suave);font-size:13px;line-height:1.5}
+header{padding:56px 0 36px;border-bottom:1px solid var(--linha)}header .lead{font-size:19px;color:var(--serie)}
+nav{position:sticky;top:0;background:rgba(255,255,255,.96);border-bottom:1px solid var(--linha);z-index:2;overflow-x:auto;white-space:nowrap}
+nav div{max-width:880px;margin:0 auto;padding:10px 20px}nav a{color:var(--suave);text-decoration:none;font-size:13px;margin-right:20px}nav a:hover{color:var(--texto)}
+section{padding:52px 0;border-bottom:1px solid var(--linha);scroll-margin-top:40px}
+.cap{font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--neutro);text-transform:uppercase}
+.figura{border:1px solid var(--linha);border-radius:12px;padding:20px;margin-top:20px;min-width:0}
+.grade{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-top:20px}
+.cartao{border:1px solid var(--linha);border-radius:12px;padding:16px}.num{font-size:30px;font-weight:650;margin:4px 0;font-variant-numeric:tabular-nums}
+.virada{border-left:3px solid var(--calor);padding:2px 0 2px 16px;margin-top:22px;font-weight:500}.virada p{margin:0}
+svg{width:100%;height:auto;display:block;margin-top:10px}svg text{font:12px Inter,"Segoe UI",Arial,sans-serif;fill:var(--suave)}
+button,select{font:inherit;font-size:13px;border:1px solid var(--linha);background:#fff;border-radius:8px;padding:6px 12px;color:var(--texto);cursor:pointer}
+button[aria-pressed=true]{background:var(--texto);border-color:var(--texto);color:#fff}
+.botoes{display:flex;gap:8px;flex-wrap:wrap}
+.mapa{display:grid;gap:20px;grid-template-columns:minmax(0,3fr) minmax(0,2fr);margin-top:14px;align-items:start}@media(max-width:640px){.mapa{grid-template-columns:1fr}}
+#brasil path{stroke:#fff;stroke-width:1.2;cursor:pointer}#brasil path:hover,#brasil path:focus,#brasil path.sel{stroke:var(--texto);stroke-width:2;outline:0}
+.legenda{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--suave);margin-top:10px}.legenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--linha)}
+.ficha{background:var(--cinza);border-radius:10px;padding:16px;font-size:14px}.ficha dt{color:var(--suave);font-size:12px;margin-top:10px}.ficha dd{margin:0;font-weight:600}
+.rolar{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--linha)}th{color:var(--suave);font-size:12px}
+.selo{display:inline-block;font-size:12px;padding:1px 9px;border-radius:99px;background:var(--calor-bg);color:var(--calor);font-weight:600}
+li{margin-bottom:8px}
+</style></head><body>
+<nav><div><a href="#c1">1. O calor</a><a href="#c2">2. A tendência</a><a href="#c3">3. A energia</a><a href="#c4">4. As telecomunicações</a><a href="#c5">5. O mapa</a><a href="#c6">6. O que fazer</a></div></nav>
+<main>
+<header><p class="cap">Uma história em dados</p><h1>Verão no limite: o que o calor faz com a energia e a internet do Brasil</h1>
+<p class="lead">O verão 2026/2027 deve ser mais quente que a média em quase todo o país. Onde isso pesa mais, e o que os dados permitem afirmar?</p>
 <p class="sub" id="periodo"></p></header>
 
-<h2>Quanto o consumo sobe a cada +1 °C</h2>
-<p class="sub" style="margin-bottom:12px">Acima da temperatura em que o calor passa a pesar em cada região.</p>
-<section class="grade" id="cartoes"></section>
+<section id="c1"><p class="cap">Capítulo 1 · O ponto de partida</p><h2>O calor já tem endereço neste verão</h2>
+<p>A previsão do INMET aponta temperaturas acima da média em quase todos os estados, com os maiores desvios no Norte e no interior do Nordeste.</p>
+<div class="grade" id="c1cartoes"></div></section>
 
-<section class="grade duas">
-<div class="cartao"><h2>Sensibilidade ao calor por região</h2><p class="sub">Aumento da carga por +1 °C</p><div id="barras"></div></div>
-<div class="cartao"><h2>Clima e picos de reclamação</h2><p class="sub">Razão de chances e intervalo de 95%. Acima de 1 indica mais chance.</p><div id="chances"></div></div>
-</section>
+<section id="c2"><p class="cap">Capítulo 2 · Contexto</p><h2 id="t2">Como a temperatura variou nos últimos anos</h2>
+<p id="x2"></p><div class="figura"><h3>Temperatura média anual por região (°C)</h3><p class="sub">Capitais, ponderadas pela população. Apenas anos completos.</p><div id="anual"></div></div></section>
 
-<section class="grade duas">
-<div class="cartao"><h2>Reclamações de falha por ano</h2><p class="sub">Interrupção, lentidão, falta de sinal e reparo. Só anos completos.</p><div id="falhas"></div></div>
-<div class="cartao" id="mensalCartao"><h2>Carga média por mês</h2><p class="sub">Região <select id="regiao"></select></p><div id="mensal"></div></div>
-</section>
+<section id="c3"><p class="cap">Capítulo 3 · A primeira consequência</p><h2>Quando esquenta, o consumo de energia sobe</h2>
+<p>Até certa temperatura, o calor quase não muda o consumo. Passado esse ponto, cada grau a mais pesa na rede, provavelmente por causa de ar-condicionado e refrigeração.</p>
+<div class="figura"><h3>Consumo médio em dias úteis por temperatura</h3><p class="sub">Região <select id="regiao"></select></p><div id="disp"></div></div>
+<div class="grade" id="c3cartoes"></div>
+<div class="virada"><p id="v3"></p></div></section>
 
-<section class="cartao" style="margin-bottom:16px"><h2>Cenário para o verão 2026/2027</h2>
-<p class="sub">Calor previsto pelo INMET (dezembro a março) cruzado com a sensibilidade medida. É um cenário, não uma previsão nossa.</p>
-<div class="rolar"><table><thead><tr><th>Região</th><th>Calor previsto acima da média</th><th>Sensibilidade medida</th><th>Atenção em energia</th></tr></thead><tbody id="verao"></tbody></table></div></section>
+<section id="c4"><p class="cap">Capítulo 4 · A pergunta mais difícil</p><h2>E a internet e o telefone, falham mais no calor?</h2>
+<p>Comparamos os meses com reclamações de falha muito acima do normal de cada estado com o clima daqueles meses.</p>
+<div class="figura"><h3>Chance de um pico de reclamações</h3><p class="sub">Razão de chances e intervalo de 95%. Se a linha cruza o 1, o efeito não está comprovado.</p><div id="chances"></div></div>
+<div class="virada"><p id="v4"></p></div>
+<div class="figura"><h3>Reclamações de falha por ano (mil)</h3><p class="sub">Só anos completos. A queda ao longo do tempo tem causas que este estudo não mede.</p><div id="falhas"></div></div></section>
 
-<section class="cartao"><h2>Como ler estes números</h2><ul>
-<li>São associações. Não provam que o calor causa as falhas de telecom.</li>
-<li>O sinal de telecom é fraco: o intervalo do calor ainda inclui 1 (sem efeito).</li>
-<li>O resultado do Norte é instável: mudou muito ao incluir 2026 e não deve ser usado para decisão.</li>
-<li>Faltam leituras de estações do INMET, principalmente no Nordeste.</li>
-<li>2026 ainda não fechou.</li></ul></section>
+<section id="c5"><p class="cap">Capítulo 5 · Onde olhar</p><h2>O mapa deste verão</h2>
+<p>Escolha a camada e toque em um estado para ver os detalhes.</p>
+<div class="botoes" id="camadas"></div>
+<div class="mapa"><div><div id="brasil"></div><div class="legenda" id="legenda"></div></div><div class="ficha" id="ficha" aria-live="polite"></div></div>
+<p class="sub" id="regra" style="margin-top:12px"></p>
+<div class="figura"><h3>Estados em atenção alta</h3><div class="rolar" id="tabela"></div></div></section>
+
+<section id="c6"><p class="cap">Capítulo 6 · Próximos passos</p><h2>O que fazer com isso</h2>
+<ul>
+<li><b>Energia:</b> reforçar o acompanhamento de carga nos estados do Nordeste e do Sudeste marcados no mapa, principalmente em ondas de calor.</li>
+<li><b>Telecomunicações:</b> acompanhar as reclamações durante o verão, sem tratar o calor como causa. O sinal ainda é fraco.</li>
+<li><b>Dados:</b> investigar o Norte antes de concluir algo sobre a região, e incluir o registro de falhas de rede, que mede o problema melhor que reclamações.</li>
+</ul>
+<h3 style="margin-top:28px">Limites deste estudo</h3>
+<ul class="sub">
+<li>São associações estatísticas, não prova de causa.</li>
+<li>O cenário usa a previsão do INMET; não é uma previsão própria. Os valores são tetos aproximados por estado.</li>
+<li>A sensibilidade de energia é medida por região do sistema elétrico, então estados da mesma região recebem o mesmo valor.</li>
+<li>O clima vem das capitais e há falhas de leitura em estações do INMET.</li>
+<li>Reclamações mostram o que o consumidor registrou na Anatel, não todas as falhas.</li>
+</ul>
+<p class="sub">Fontes: ONS (carga), INMET (clima e previsão), Anatel (reclamações), IBGE (população, Censo 2022). Previsão de verão conforme <a href="https://agenciasertao.com/2026/12/19/verao-2026-2027-previsao-inmet/">Agência Sertão, 19/12/2026</a>. Contorno do mapa: @svg-maps/brazil (CC BY 4.0). Camadas bronze, silver e gold em SQL.</p></section>
 </main>
 <script>
-const D = /*DADOS*/null;
-const $ = id => document.getElementById(id), nf = (v,c=1) => v.toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c});
-const nomes = {SE:'Sudeste/Centro-Oeste',S:'Sul',NE:'Nordeste',N:'Norte'}, ordem=['NE','S','SE','N'];
-const res = Object.fromEntries(D.energia_resultados.map(r=>[r.regiao,r]));
-const nivel = r => r==='N' ? ['','Instável'] : res[r].pct_por_grau_acima>=3 ? ['forte','Alta'] : ['medio','Moderada'];
-const cor = r => r==='N' ? 'var(--neutro)' : res[r].pct_por_grau_acima>=3 ? 'var(--calor)' : 'var(--atencao)';
-$('periodo').textContent = D.periodo;
-$('cartoes').innerHTML = ordem.map(r=>`<div class="cartao"><p class="sub">${nomes[r]}</p><p class="num" style="color:${cor(r)}">${r==='N'?'—':'+'+nf(res[r].pct_por_grau_acima)+'%'}</p><p class="sub">${r==='N'?'resultado instável':'a partir de '+nf(res[r].limiar_c)+' °C · R² '+nf(res[r].r2,2)}</p></div>`).join('');
-const svg = (h,c) => `<svg viewBox="0 0 480 ${h}" role="img">${c}</svg>`;
-$('barras').innerHTML = svg(160, ordem.filter(r=>r!=='N').map((r,i)=>{const w=res[r].pct_por_grau_acima/4.5*270, y=14+i*40;
- return `<text x="0" y="${y+14}">${nomes[r]}</text><rect x="145" y="${y}" width="${w}" height="20" rx="3" fill="${cor(r)}"/><text x="${152+w}" y="${y+14}">+${nf(res[r].pct_por_grau_acima)}%</text>`}).join('')+'<text x="0" y="148">Norte fora do gráfico: resultado instável.</text>');
-const x = v => 170+(v-0.8)/0.6*290;
-$('chances').innerHTML = svg(160, `<line x1="${x(1)}" x2="${x(1)}" y1="8" y2="130" stroke="var(--neutro)" stroke-dasharray="4 4"/><text x="${x(1)}" y="148" text-anchor="middle">1,0 (sem efeito)</text>`+
- D.telecom.map((t,i)=>{const y=28+i*40, c=t.indicio?'var(--atencao)':'var(--neutro)';
- return `<text x="0" y="${y+4}">${t.nome}</text><line x1="${x(t.min)}" x2="${x(t.max)}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="3"/><circle cx="${x(t.or)}" cy="${y}" r="6" fill="${c}"/><text x="${x(t.or)}" y="${y-10}" text-anchor="middle">${nf(t.or,2)}</text>`}).join(''));
-const anos=Object.entries(D.falhas_ano), mx=Math.max(...anos.map(a=>a[1]));
-$('falhas').innerHTML = svg(220, anos.map(([a,v],i)=>{const h=v/mx*160, px=4+i*(472/anos.length), w=472/anos.length-8;
- return `<rect x="${px}" y="${188-h}" width="${w}" height="${h}" rx="3" fill="var(--serie)"/><text x="${px+w/2}" y="${182-h}" text-anchor="middle">${Math.round(v/1000)}</text><text x="${px+w/2}" y="206" text-anchor="middle">${a}</text>`}).join('')+'<text x="0" y="10">mil reclamações</text>');
-const em = D.energia_mensal || [];
-function linha(r){const s=em.filter(e=>e[0]===r).sort((a,b)=>a[1].localeCompare(b[1])).filter(e=>e[4]>=25);
- const v=s.map(e=>e[2]), lo=Math.min(...v), hi=Math.max(...v), px=i=>48+i*(424/(s.length-1)), py=c=>180-(c-lo)/(hi-lo)*160;
- $('mensal').innerHTML = svg(210, `<polyline fill="none" stroke="var(--serie)" stroke-width="2" points="${s.map((e,i)=>px(i)+','+py(e[2])).join(' ')}"/>`+
- [lo,(lo+hi)/2,hi].map(c=>`<text x="0" y="${py(c)+4}">${Math.round(c/1000*10)/10} GW</text>`).join('')+
- s.map((e,i)=>e[1].endsWith('-01')?`<text x="${px(i)}" y="202" text-anchor="middle">${e[1].slice(2,4)}</text>`:'').join('')+
- s.map((e,i)=>`<circle cx="${px(i)}" cy="${py(e[2])}" r="4" fill="transparent"><title>${e[1]}: ${Math.round(e[2]).toLocaleString('pt-BR')} MWmed, ${nf(e[3])} °C</title></circle>`).join(''));}
-if(em.length){$('regiao').innerHTML=ordem.map(r=>`<option value="${r}">${nomes[r]}</option>`).join('');$('regiao').onchange=e=>linha(e.target.value);linha('NE');}
-else{$('mensalCartao').innerHTML='<h2>Carga média por mês</h2><p class="sub" style="margin-top:12px">Este gráfico entra quando a camada gold terminar de rodar.</p>';}
-$('verao').innerHTML = [['NE','Mais de 2 °C em várias áreas'],['SE','Até 2 °C no Sudeste; mais de 2 °C em partes do Centro-Oeste'],['S','Até 2 °C; menor no Rio Grande do Sul'],['N','3 °C ou mais em vários estados']]
- .map(([r,t])=>`<tr><td>${nomes[r]}</td><td>${t}</td><td>${r==='N'?'instável':'+'+nf(res[r].pct_por_grau_acima)+'% por °C'}</td><td><span class="selo ${nivel(r)[0]}">${r==='N'?'Sem medida confiável':nivel(r)[1]}</span></td></tr>`).join('');
+const D=/*DADOS*/null, M=/*MAPA*/null;
+const $=id=>document.getElementById(id), nf=(v,c=1)=>v.toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c});
+const nomes={SE:'Sudeste/Centro-Oeste',S:'Sul',NE:'Nordeste',N:'Norte'}, ordem=['NE','S','SE','N'], instavel=['N'];
+const res=Object.fromEntries(D.energia_resultados.map(r=>[r.regiao,r]));
+const svg=(w,h,c,l)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}">${c}</svg>`;
+const risco=Object.fromEntries(D.risco.map(([uf,reg,graus,nota,tel])=>{const ok=!instavel.includes(reg)&&res[reg];return [uf,{uf,reg,graus,nota,tel,en:ok?graus*res[reg].pct_por_grau_acima:null}]}));
+const comTel=Object.values(risco).filter(e=>e.tel!=null).map(e=>e.tel).sort((a,b)=>a-b);
+const corteTel=comTel.length?comTel[Math.floor(comTel.length*2/3)]:Infinity;
+Object.values(risco).forEach(e=>{const motivos=[];if(e.en>=5)motivos.push('energia');if(e.tel!=null&&e.tel>=corteTel)motivos.push('telecom');
+ e.motivos=motivos;e.nivel=e.graus>=2&&motivos.length?2:e.graus>=2||motivos.length?1:0;});
+$('periodo').textContent=`Dados de energia e clima de ${D.periodo[0]} a ${D.periodo[1]}. O ano de 2026 ainda não fechou.`;
+const lista=Object.values(risco), quentes=lista.filter(e=>e.graus>=2).length, muito=lista.filter(e=>e.graus>=3).length;
+$('c1cartoes').innerHTML=[[quentes,'estados com desvio previsto de 2 °C ou mais','var(--atencao)'],[muito,'deles com 3 °C ou mais','var(--calor)'],[lista.filter(e=>e.nivel===2).length,'estados em atenção alta (veja o mapa)','var(--calor)']]
+ .map(([n,t,c])=>`<div class="cartao"><p class="num" style="color:${c}">${n}</p><p class="sub">${t}</p></div>`).join('');
+
+/* capitulo 2 */
+const anual=D.anual.filter(a=>a[4]>=300);
+if(anual.length){const anos=[...new Set(anual.map(a=>a[1]))].sort(), vals=anual.map(a=>a[2]), lo=Math.floor(Math.min(...vals))-1, hi=Math.ceil(Math.max(...vals))+1;
+ const x=a=>40+(anos.indexOf(a))*(520/Math.max(1,anos.length-1)), y=v=>200-(v-lo)/(hi-lo)*185, tons={N:'#1f2430',NE:'#667085',SE:'#98a2b3',S:'#c7ccd4'};
+ let c=[lo,(lo+hi)/2,hi].map(v=>`<line x1="40" x2="560" y1="${y(v)}" y2="${y(v)}" stroke="var(--linha)"/><text x="0" y="${y(v)+4}">${nf(v)}</text>`).join('');
+ ordem.forEach(r=>{const s=anual.filter(a=>a[0]===r);if(!s.length)return;c+=`<polyline fill="none" stroke="${tons[r]}" stroke-width="2.5" points="${s.map(a=>x(a[1])+','+y(a[2])).join(' ')}"/>`+s.map(a=>`<circle cx="${x(a[1])}" cy="${y(a[2])}" r="3.5" fill="${tons[r]}"><title>${nomes[r]} ${a[1]}: ${nf(a[2],2)} °C (${a[4]} dias)</title></circle>`).join('');});
+ c+=anos.map(a=>`<text x="${x(a)}" y="222" text-anchor="middle">${a}</text>`).join('')+ordem.map((r,i)=>`<rect x="${40+i*135}" y="236" width="12" height="4" fill="${tons[r]}"/><text x="${58+i*135}" y="242">${r==='SE'?'Sudeste/C.-Oeste':nomes[r]}</text>`).join('');
+ $('anual').innerHTML=svg(575,250,c,'Temperatura anual por região');
+ const dif=ordem.map(r=>{const s=anual.filter(a=>a[0]===r);if(s.length<6)return null;const m=v=>v.reduce((p,a)=>p+a[2],0)/v.length;return [r,m(s.slice(-3))-m(s.slice(0,3))]}).filter(Boolean);
+ $('x2').textContent=dif.length?`Comparando os três últimos anos completos com os três primeiros da série: ${dif.map(([r,d])=>`${nomes[r]} ${d>=0?'+':''}${nf(d)} °C`).join(', ')}. É uma série curta, que mostra variação recente e não mede mudança climática.`:'A série ainda é curta para comparar períodos.';
+}
+
+/* capitulo 3 */
+function disp(r){const s=D.dispersao.filter(d=>d[0]===r);if(!s.length){$('disp').innerHTML='';return}
+ const t=s.map(d=>d[1]),v=s.map(d=>d[2]),a=Math.min(...t),b=Math.max(...t),lo=Math.min(...v),hi=Math.max(...v),x=g=>60+(g-a)/(b-a||1)*500,y=m=>190-(m-lo)/(hi-lo||1)*175,L=res[r]?res[r].limiar_c:null,ok=!instavel.includes(r);
+ let c=[lo,hi].map(m=>`<text x="0" y="${y(m)+4}">${nf(m/1000)} GW</text>`).join('');
+ if(ok&&L>a&&L<b)c+=`<rect x="${x(L)}" y="8" width="${560-x(L)}" height="190" fill="var(--calor-bg)"/><text x="${x(L)+6}" y="20" style="fill:var(--calor)">o calor pesa a partir de ${nf(L)} °C</text>`;
+ c+=s.map(d=>`<circle cx="${x(d[1])}" cy="${y(d[2])}" r="5" fill="${ok&&d[1]>=L?'var(--calor)':'var(--serie)'}"><title>${d[1]} °C: ${Math.round(d[2]).toLocaleString('pt-BR')} MWmed (${d[3]} dias)</title></circle>`).join('');
+ c+=s.map(d=>d[1]%2===0?`<text x="${x(d[1])}" y="214" text-anchor="middle">${d[1]}°</text>`:'').join('');
+ $('disp').innerHTML=svg(575,222,c,'Carga por temperatura em '+nomes[r])+(ok?'':'<p class="sub">Norte: a relação estimada é instável e não deve ser usada.</p>');}
+$('regiao').innerHTML=ordem.map(r=>`<option value="${r}">${nomes[r]}</option>`).join('');$('regiao').onchange=e=>disp(e.target.value);disp('NE');
+$('c3cartoes').innerHTML=ordem.filter(r=>res[r]).map(r=>{const ok=!instavel.includes(r);return `<div class="cartao"><p class="sub">${nomes[r]}</p><p class="num" style="color:${ok?(res[r].pct_por_grau_acima>=3?'var(--calor)':'var(--atencao)'):'var(--neutro)'}">${ok?'+'+nf(res[r].pct_por_grau_acima)+'%':'—'}</p><p class="sub">${ok?'por °C acima de '+nf(res[r].limiar_c)+' °C':'resultado instável'}</p></div>`}).join('');
+const top=ordem.filter(r=>res[r]&&!instavel.includes(r)).sort((a,b)=>res[b].pct_por_grau_acima-res[a].pct_por_grau_acima)[0];
+if(top)$('v3').textContent=`${nomes[top]} é a região mais sensível entre as medidas com confiança: ${nf(res[top].pct_por_grau_acima)}% a mais de carga por grau. Em um dia quente 2 °C acima, isso é cerca de ${nf(2*res[top].pct_por_grau_acima,0)}% a mais.`;
+
+/* capitulo 4 */
+const rot={prop_quente_anom:'Mais dias muito quentes',prop_chuva_forte_anom:'Mais dias de chuva forte',chuva_media_anom:'Mais chuva no mês'};
+const tel=D.telecom.filter(t=>isFinite(t.razao_de_chances));
+if(tel.length){const lo=Math.min(.8,...tel.map(t=>t.ic95_min)),hi=Math.max(1.4,...tel.map(t=>t.ic95_max)),x=v=>190+(v-lo)/(hi-lo)*360;
+ $('chances').innerHTML=svg(575,170,`<line x1="${x(1)}" x2="${x(1)}" y1="10" y2="140" stroke="var(--neutro)" stroke-dasharray="4 4"/><text x="${x(1)}" y="160" text-anchor="middle">1,0 = sem efeito</text>`+tel.map((t,i)=>{const yy=34+i*42,c=t.ic95_min>1?'var(--calor)':t.ic95_min>.99?'var(--atencao)':'var(--neutro)';
+ return `<text x="0" y="${yy+4}">${rot[t.variavel]||t.variavel}</text><line x1="${x(t.ic95_min)}" x2="${x(t.ic95_max)}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-width="3"/><circle cx="${x(t.razao_de_chances)}" cy="${yy}" r="6" fill="${c}"/><text x="${x(t.razao_de_chances)}" y="${yy-11}" text-anchor="middle">${nf(t.razao_de_chances,2)}</text>`}).join(''),'Razão de chances');
+ const q=tel.find(t=>t.variavel==='prop_quente_anom');
+ if(q)$('v4').textContent=q.ic95_min>1?`Há associação: meses com mais dias muito quentes têm mais chance de pico de reclamações (${nf(q.razao_de_chances,2)}).`:`Há um indício, não uma prova: a estimativa para o calor é ${nf(q.razao_de_chances,2)}, mas o intervalo vai de ${nf(q.ic95_min,2)} a ${nf(q.ic95_max,2)} e inclui o "sem efeito".`;}
+const anos=D.falhas_ano.filter(a=>a[0]<D.periodo[1].slice(3));
+if(anos.length){const mx=Math.max(...anos.map(a=>a[1])),w=567/anos.length;
+ $('falhas').innerHTML=svg(575,210,anos.map(([a,v],i)=>{const h=v/mx*160,px=4+i*w;return `<rect x="${px}" y="${186-h}" width="${w-8}" height="${h}" rx="3" fill="var(--serie)"/><text x="${px+(w-8)/2}" y="${180-h}" text-anchor="middle">${Math.round(v/1000)}</text><text x="${px+(w-8)/2}" y="204" text-anchor="middle">${a}</text>`}).join(''),'Reclamações por ano');}
+
+/* capitulo 5 */
+const CZ='#e4e7ec';
+const camadas={
+ nivel:{nome:'Atenção geral',cor:e=>['#eef0f3','#f5b971','#c2410c'][e.nivel],leg:[['#eef0f3','Normal'],['#f5b971','Observar'],['#c2410c','Alta']],
+  regra:'Alta: calor previsto de 2 °C ou mais e, além disso, impacto em energia de 5% ou mais, ou estado no terço com mais reclamações de falha por habitante. Observar: só uma das duas condições.'},
+ calor:{nome:'Calor previsto',cor:e=>['#eef0f3','#fbe3c4','#ee8c4a','#b23a0b'][e.graus],leg:[['#eef0f3','Perto da média'],['#fbe3c4','Acima, até 1 °C'],['#ee8c4a','Até 2 °C'],['#b23a0b','3 °C ou mais']],regra:'Desvio em relação à média, previsto pelo INMET.'},
+ energia:{nome:'Impacto em energia',cor:e=>e.en==null?CZ:e.en>=7?'#b23a0b':e.en>=5?'#ee8c4a':e.en>0?'#fbe3c4':'#eef0f3',leg:[['#eef0f3','Sem aumento'],['#fbe3c4','Menos de 5%'],['#ee8c4a','5% a 7%'],['#b23a0b','7% ou mais'],[CZ,'Sem medida confiável (Norte)']],regra:'Cenário: graus previstos × sensibilidade da região. Vale para os dias acima da temperatura em que o calor pesa.'},
+ telecom:{nome:'Reclamações de telecom',cor:e=>e.tel==null?CZ:`rgb(${[238,240,243].map((v,i)=>Math.round(v+([52,64,84][i]-v)*e.tel/(comTel.at(-1)||1))).join(',')})`,leg:[['#eef0f3','Menos'],['#344054','Mais reclamações']],regra:'Histórico, não previsão: reclamações de falha por 100 mil habitantes ao mês, de dezembro a março dos três últimos verões.'}};
+let camada='nivel', sel='BA';
+function ficha(){const e=risco[sel],n=M.estados[sel][0];
+ $('ficha').innerHTML=`<h3>${n}</h3>${e.nivel===2?'<span class="selo">Atenção alta</span>':''}<dl><dt>Calor previsto</dt><dd>${['Perto da média','Acima da média, até 1 °C','Até 2 °C acima','3 °C ou mais acima'][e.graus]}</dd><dt>Base</dt><dd>${e.nota}</dd><dt>Impacto em energia (região ${nomes[e.reg]})</dt><dd>${e.en==null?'Sem medida confiável':'cerca de +'+nf(e.en)+'% nos dias quentes'}</dd><dt>Reclamações de falha no verão</dt><dd>${e.tel==null?'Sem dado':nf(e.tel)+' por 100 mil hab./mês'}</dd></dl>`;}
+function pintar(){const c=camadas[camada];
+ document.querySelectorAll('#brasil path').forEach(p=>{p.setAttribute('fill',risco[p.id]?c.cor(risco[p.id]):CZ);p.classList.toggle('sel',p.id===sel)});
+ $('legenda').innerHTML=c.leg.map(([k,t])=>`<span><i style="background:${k}"></i>${t}</span>`).join('');$('regra').textContent=c.regra;
+ document.querySelectorAll('#camadas button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===camada));ficha();}
+$('brasil').innerHTML=`<svg viewBox="${M.viewBox}" aria-label="Mapa do Brasil por estado">${Object.entries(M.estados).map(([uf,[n,d]])=>`<path id="${uf}" d="${d}" tabindex="0"><title>${n}</title></path>`).join('')}</svg>`;
+document.querySelectorAll('#brasil path').forEach(p=>{const f=()=>{if(risco[p.id]){sel=p.id;pintar()}};p.onclick=f;p.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();f()}}});
+$('camadas').innerHTML=Object.entries(camadas).map(([k,c])=>`<button data-c="${k}">${c.nome}</button>`).join('');
+document.querySelectorAll('#camadas button').forEach(b=>b.onclick=()=>{camada=b.dataset.c;pintar()});
+if(!risco[sel])sel=Object.keys(risco)[0];pintar();
+const altos=lista.filter(e=>e.nivel===2).sort((a,b)=>b.graus-a.graus||(b.en||0)-(a.en||0));
+$('tabela').innerHTML=altos.length?`<table><thead><tr><th>Estado</th><th>Calor</th><th>Energia</th><th>Motivo</th></tr></thead><tbody>${altos.map(e=>`<tr><td>${M.estados[e.uf][0]}</td><td>${e.graus>=3?'3 °C ou mais':'até 2 °C'}</td><td>${e.en==null?'sem medida':'+'+nf(e.en)+'%'}</td><td>${e.motivos.join(' e ')}</td></tr>`).join('')}</tbody></table>`:'<p class="sub">Nenhum estado atende aos critérios.</p>';
 </script></body></html>

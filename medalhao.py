@@ -13,6 +13,7 @@ import pandas as pd
 
 import pipeline as p
 import telecom as t
+from painel import montar as painel
 
 log = logging.getLogger("medalhao")
 RAIZ = Path(__file__).resolve().parent
@@ -125,13 +126,14 @@ def main():
     feriados = pd.DataFrame({"data": sorted(holidays.country_holidays("BR", years=range(2015, 2028)))})
     con.register("ufs", ufs)
     con.register("feriados", feriados)
+    con.register("ref_estados", pd.read_csv(RAIZ / "ref" / "estados.csv"))
     for arquivo in ("silver.sql", "gold.sql"):
         con.execute((RAIZ / "sql" / arquivo).read_text(encoding="utf-8"))
         log.info("Executado %s", arquivo)
 
     saida = p.SAIDA / "medalhao"
     for camada, tabelas in (("silver", ["carga", "clima_diario", "reclamacoes"]),
-                            ("gold", ["energia_diaria", "energia_mensal", "telecom_mensal"])):
+                            ("gold", ["energia_diaria", "energia_mensal", "telecom_mensal", "risco_verao"])):
         (saida / camada).mkdir(parents=True, exist_ok=True)
         for tabela in tabelas:
             nome = f"{camada}_{tabela}"
@@ -150,31 +152,39 @@ def main():
     falhas = con.execute("SELECT * FROM gold_telecom_mensal").df()
     clima = con.execute("SELECT uf, data, temp_max, chuva_mm AS chuva FROM silver_clima_diario").df()
     clima["data"] = pd.to_datetime(clima["data"])
+    telecom = None
     base = t.montar_base(falhas, t.clima_mensal(clima))
     if len(base) > 50 and base["anormal"].nunique() > 1:
         telecom = t.modelar(base)
         base.to_csv(saida / "gold" / "telecom_base.csv", index=False)
         telecom.to_csv(saida / "gold" / "telecom_resultado.csv", index=False)
         log.info("Resultado telecom:\n%s", telecom.round(3).to_string(index=False))
-    resumo(con, resultados)
+    dados = resumo(con, resultados, telecom)
+    painel.montar(dados, saida / "gold" / "painel.html")
     enviar(saida)
 
 
-def resumo(con, resultados):
-    """Resumo da gold no log, usado para montar o painel."""
+def resumo(con, resultados, telecom):
+    """Numeros da gold usados no painel (tambem vao para o log)."""
     def linhas(sql):
         return con.execute(sql).fetchall()
 
     dados = {
+        "periodo": linhas("SELECT strftime(min(data), '%m/%Y'), strftime(max(data), '%m/%Y') FROM gold_energia_diaria")[0],
         "energia_mensal": linhas("SELECT regiao, mes, carga_media_mwmed, temp_media, dias FROM gold_energia_mensal"),
-        "dispersao": linhas("""SELECT regiao, round(temp_media) AS t, round(avg(carga_mwmed)), count(*)
+        "anual": linhas("""SELECT regiao, year(data), round(avg(temp_media), 2), round(avg(carga_mwmed)), count(*)
+                           FROM gold_energia_diaria GROUP BY ALL ORDER BY 1, 2"""),
+        "dispersao": linhas("""SELECT regiao, round(temp_media) AS g, round(avg(carga_mwmed)), count(*)
                                FROM gold_energia_diaria WHERE dia_semana < 5 AND feriado = 0
                                GROUP BY ALL HAVING count(*) >= 10 ORDER BY 1, 2"""),
-        "telecom_uf_ano": linhas("""SELECT uf, substr(mes, 1, 4), sum(falhas), sum(reclamacoes)
-                                    FROM gold_telecom_mensal WHERE mes >= '2016' GROUP BY ALL ORDER BY 1, 2"""),
+        "falhas_ano": linhas("""SELECT substr(mes, 1, 4), sum(falhas) FROM gold_telecom_mensal
+                                WHERE mes >= '2016' GROUP BY ALL ORDER BY 1"""),
+        "risco": linhas("SELECT uf, regiao, calor_graus, nota, falhas_100mil_mes FROM gold_risco_verao"),
         "energia_resultados": resultados.round(3).to_dict("records"),
+        "telecom": [] if telecom is None else telecom.round(3).to_dict("records"),
     }
     print("@@RESUMO@@" + json.dumps(dados, default=float, separators=(",", ":")) + "@@FIM@@", flush=True)
+    return dados
 
 
 if __name__ == "__main__":

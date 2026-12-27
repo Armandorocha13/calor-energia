@@ -40,3 +40,21 @@ FROM silver_reclamacoes
 WHERE uf IN (SELECT uf FROM ufs)
 GROUP BY uf, mes
 ORDER BY uf, mes;
+
+-- Base do mapa: previsao de calor do INMET (ref_estados) e reclamacoes de falha
+-- nos ultimos tres veroes (dezembro a marco), por 100 mil habitantes ao mes.
+CREATE OR REPLACE TABLE gold_risco_verao AS
+WITH veroes AS (
+    SELECT uf, sum(falhas) AS falhas, count(*) AS meses
+    FROM gold_telecom_mensal
+    WHERE mes BETWEEN '2023-12' AND '2024-03'
+       OR mes BETWEEN '2024-12' AND '2025-03'
+       OR mes BETWEEN '2025-12' AND '2026-03'
+    GROUP BY uf
+)
+SELECT r.uf, u.regiao, r.calor_graus, r.nota, r.populacao_mil,
+       round(v.falhas * 100.0 / nullif(v.meses, 0) / r.populacao_mil, 2) AS falhas_100mil_mes
+FROM ref_estados r
+JOIN ufs u USING (uf)
+LEFT JOIN veroes v USING (uf)
+ORDER BY r.uf;

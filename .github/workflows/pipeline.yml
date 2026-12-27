@@ -1,0 +1,31 @@
+name: pipeline-calor-energia
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [pipeline.py, requirements.txt, .github/workflows/pipeline.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python tests/teste_sintetico.py
+      - run: python pipeline.py 2>&1 | tee pipeline.log
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultados
+          path: |
+            saida/
+            pipeline.log

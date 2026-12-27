@@ -1,6 +1,7 @@
 """Bronze (buckets) -> silver e gold em SQL (DuckDB) -> bucket curated."""
 import csv
 import io
+import json
 import logging
 import os
 import zipfile
@@ -155,7 +156,25 @@ def main():
         base.to_csv(saida / "gold" / "telecom_base.csv", index=False)
         telecom.to_csv(saida / "gold" / "telecom_resultado.csv", index=False)
         log.info("Resultado telecom:\n%s", telecom.round(3).to_string(index=False))
+    resumo(con, resultados)
     enviar(saida)
+
+
+def resumo(con, resultados):
+    """Resumo da gold no log, usado para montar o painel."""
+    def linhas(sql):
+        return con.execute(sql).fetchall()
+
+    dados = {
+        "energia_mensal": linhas("SELECT regiao, mes, carga_media_mwmed, temp_media, dias FROM gold_energia_mensal"),
+        "dispersao": linhas("""SELECT regiao, round(temp_media) AS t, round(avg(carga_mwmed)), count(*)
+                               FROM gold_energia_diaria WHERE dia_semana < 5 AND feriado = 0
+                               GROUP BY ALL HAVING count(*) >= 10 ORDER BY 1, 2"""),
+        "telecom_uf_ano": linhas("""SELECT uf, substr(mes, 1, 4), sum(falhas), sum(reclamacoes)
+                                    FROM gold_telecom_mensal WHERE mes >= '2016' GROUP BY ALL ORDER BY 1, 2"""),
+        "energia_resultados": resultados.round(3).to_dict("records"),
+    }
+    print("@@RESUMO@@" + json.dumps(dados, default=float, separators=(",", ":")) + "@@FIM@@", flush=True)
 
 
 if __name__ == "__main__":

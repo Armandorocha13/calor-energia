@@ -8,4 +8,3 @@ Quanto o consumo de energia sobe quando esquenta, e em quais regioes do Brasil o
 - Modelo: regressao linear por regiao com limiar de calor, dia da semana, feriado, mes, tendencia e MMGD
 - Execucao: GitHub Actions (aba Actions > pipeline-calor-energia)
 
-Sem os segredos da Oracle, o envio aos buckets e ignorado e os resultados ficam no artefato da execucao.

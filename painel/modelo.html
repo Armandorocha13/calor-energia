@@ -1,37 +1,36 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Painel Calor, Energia e Telecom</title>
+<title>Calor, energia e telecom</title>
 <style>
 :root{--texto:#1f2430;--suave:#667085;--linha:#e4e7ec;--fundo:#f4f5f7;--serie:#475467;--calor:#c2410c;--atencao:#d97706;--neutro:#98a2b3}
 *{box-sizing:border-box}body{margin:0;background:var(--fundo);color:var(--texto);font:13px/1.4 "Segoe UI",Inter,Arial,sans-serif}
 header{background:#fff;border-bottom:1px solid var(--linha);padding:8px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-h1{font-size:17px;margin:0;margin-right:auto;font-weight:600}
-.filtro{display:flex;gap:4px;flex-wrap:wrap}button{font:inherit;border:1px solid var(--linha);background:#fff;color:var(--texto);border-radius:4px;padding:5px 11px;cursor:pointer}button[aria-pressed=true]{background:var(--texto);border-color:var(--texto);color:#fff}
+h1{font-size:16px;margin:0;margin-right:auto;font-weight:600}
+.filtro{display:flex;gap:4px;flex-wrap:wrap}button{font:inherit;font-size:12px;border:1px solid var(--linha);background:#fff;color:var(--texto);border-radius:4px;padding:4px 8px;cursor:pointer}button[aria-pressed=true]{background:var(--texto);border-color:var(--texto);color:#fff}
 main{display:grid;gap:8px;padding:8px;grid-template-columns:repeat(12,minmax(0,1fr))}
 .v{background:#fff;border:1px solid var(--linha);border-radius:6px;padding:10px 12px;min-width:0;display:flex;flex-direction:column}
-.v h2{font-size:12px;margin:0 0 4px;font-weight:600;color:var(--suave)}
+.v h2{font-size:14px;margin:0 0 2px;font-weight:600}.ex{margin:0 0 6px;color:var(--suave);font-size:12px}
+.lin{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:3px 0;border-top:1px solid var(--linha);align-items:center}.lin b{font-size:15px}.lin small{color:var(--suave)}.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--fundo);color:var(--suave);justify-self:end}.tag.fraco{background:#fef3e2;color:#b45309}.tag.sim{background:#fdeee7;color:var(--calor)}
 .kpi{grid-column:span 3;border-top:3px solid var(--cor,var(--neutro))}.num{font-size:28px;font-weight:600;line-height:1.2;color:var(--cor,var(--texto))}.kpi small{color:var(--suave)}
-.g{flex:1;min-height:190px;position:relative}.g svg{position:absolute;inset:0}svg text{font:11px "Segoe UI",Inter,Arial,sans-serif;fill:var(--suave)}
-#vmapa{grid-column:span 4;grid-row:span 2}#vmensal{grid-column:span 5}#vtab{grid-column:span 3;grid-row:span 2}#vtemp{grid-column:span 5}#vanos{grid-column:span 6}#vchance{grid-column:span 6}
+.g{flex:1;overflow:hidden;min-height:190px;position:relative}.g svg{position:absolute;inset:0}svg text{font:11px "Segoe UI",Inter,Arial,sans-serif;fill:var(--suave)}
+#vmapa{grid-column:span 3;grid-row:span 2}#vtab{grid-column:span 4;grid-row:span 2}#vtemp{grid-column:span 5}#vchance{grid-column:span 5}
 #vmapa .g{min-height:300px}path{stroke:#fff;stroke-width:1;cursor:pointer}path.sel{stroke:var(--texto);stroke-width:2.5}path.fora{opacity:.25}
 .leg{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--suave)}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;border:1px solid var(--linha)}
-.rol{flex:1;overflow:auto;min-height:200px;position:relative}table{width:100%;border-collapse:collapse;position:absolute}th{position:sticky;top:0;background:#fff;font-size:11px;color:var(--suave);text-align:right}th,td{padding:4px 6px;border-bottom:1px solid var(--linha);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}tbody tr{cursor:pointer}tbody tr:hover,tr.sel{background:var(--fundo)}
+.rol{flex:1;overflow:auto;min-height:200px;position:relative}table{width:100%;border-collapse:collapse;position:absolute}th{position:sticky;top:0;background:#fff;font-size:11px;color:var(--suave);text-align:right}th,td{padding:4px 4px;border-bottom:1px solid var(--linha);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}tbody tr{cursor:pointer}tbody tr:hover,tr.sel{background:var(--fundo)}
 .bol{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 footer{padding:0 14px 10px;color:var(--suave);font-size:11px}summary{cursor:pointer}
-@media(min-width:1150px) and (min-height:700px){body{height:100vh;display:flex;flex-direction:column}main{flex:1;min-height:0;grid-template-rows:auto minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr)}.g,#vmapa .g,.rol{min-height:0}}
-@media(max-width:900px){.kpi{grid-column:span 6}#vmapa,#vmensal,#vtab,#vtemp,#vanos,#vchance{grid-column:1/-1;grid-row:auto}.g{min-height:220px}.rol{min-height:320px}}
+@media(min-width:1150px) and (min-height:700px){body{height:100vh;display:flex;flex-direction:column}main{flex:1;min-height:0;grid-template-rows:auto minmax(0,1fr) auto}.g,#vmapa .g,.rol{min-height:0}}
+@media(max-width:900px){.kpi{grid-column:span 6}#vmapa,#vtab,#vtemp,#vchance{grid-column:1/-1;grid-row:auto}.g{min-height:220px}.rol{min-height:320px}}
 </style></head><body>
-<header><h1>Calor × Energia × Telecom</h1><div class="filtro" id="fReg" aria-label="Região"></div><div class="filtro" id="fCam" aria-label="Camada do mapa"></div></header>
+<header><h1>Como o calor afeta a energia e as telecomunicações</h1><div class="filtro" id="fReg" aria-label="Região"></div><span style="color:var(--suave)">Mapa:</span><div class="filtro" id="fCam" aria-label="Camada do mapa"></div></header>
 <main>
 <section class="v kpi" id="k1"></section><section class="v kpi" id="k2"></section><section class="v kpi" id="k3"></section><section class="v kpi" id="k4"></section>
-<section class="v" id="vmapa"><h2 id="tmapa"></h2><div class="g" id="mapa"></div><div class="leg" id="leg"></div></section>
-<section class="v" id="vmensal"><h2 id="tmensal"></h2><div class="g" id="mensal"></div></section>
-<section class="v" id="vtab"><h2>Estados no verão 2026/27</h2><div class="rol" id="tab"></div></section>
-<section class="v" id="vtemp"><h2 id="ttemp"></h2><div class="g" id="temp"></div></section>
-<section class="v" id="vanos"><h2 id="tanos"></h2><div class="g" id="anos"></div></section>
-<section class="v" id="vchance"><h2>Chance de pico de reclamações · Brasil (1,0 = sem efeito)</h2><div class="g" id="chance"></div></section>
+<section class="v" id="vmapa"><h2 id="tmapa"></h2><p class="ex" id="emapa"></p><div class="g" id="mapa"></div><div class="leg" id="leg"></div></section>
+<section class="v" id="vtemp"><h2 id="ttemp"></h2><p class="ex" id="etemp"></p><div class="g" id="temp"></div></section>
+<section class="v" id="vtab"><h2>Estado por estado no verão 2026/27</h2><p class="ex">Clique em um estado para filtrar o painel.</p><div class="rol" id="tab"></div></section>
+<section class="v" id="vchance"><h2>O calor também aumenta as reclamações de telecom?</h2><p class="ex">Chance de um mês com muito mais reclamações de falha que o normal (Brasil, 2016 a 2026).</p><div id="chance"></div></section>
 </main>
-<footer><details><summary id="rodape"></summary><p>Atenção alta: calor previsto de 2 °C ou mais, com impacto em energia de 5% ou mais ou estado no terço com mais reclamações por habitante. Calor previsto: faixas do INMET para janeiro a março (Agência Sertão, 19/12/2026); sem valor publicado, até 1 °C. Impacto em energia: graus previstos × sensibilidade da região. Norte sem número: o forte crescimento da carga confunde o modelo. Nordeste: faltam leituras de temperatura em parte de 2024 e em 2025. Associações estatísticas, não prova de causa. Mapa: @svg-maps/brazil (CC BY 4.0). População: IBGE 2022.</p></details></footer>
+<footer><details><summary id="rodape"></summary><p>Atenção alta: calor previsto de 2 °C ou mais, com impacto em energia de 5% ou mais ou estado no terço com mais reclamações por habitante. Calor previsto: faixas do INMET para janeiro a março (Agência Sertão, 19/12/2026); sem valor publicado, até 1 °C. Impacto em energia: graus previstos × sensibilidade da região. Norte sem número: o forte crescimento da carga confunde o modelo. Nordeste: faltam leituras de temperatura em parte de 2024 e em 2025. Associações estatísticas, não prova de causa. Os percentuais de telecom comparam as chances (odds) para um aumento de um desvio padrão em cada medida; a margem é o intervalo de 95%. Mapa: @svg-maps/brazil (CC BY 4.0). População: IBGE 2022.</p></details></footer>
 <script>
 const D=/*DADOS*/null,M=/*MAPA*/null;
 const $=i=>document.getElementById(i),nf=(v,c=1)=>v.toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c});
@@ -41,10 +40,10 @@ const E=D.risco.map(([uf,reg,graus,nota,tel])=>({uf,reg,graus,nota,tel,en:SEM.in
 const tels=E.filter(e=>e.tel!=null).map(e=>e.tel).sort((a,b)=>a-b),corte=tels[Math.floor(tels.length*2/3)]??Infinity,mxTel=tels.at(-1)||1;
 E.forEach(e=>{const m=(e.en>=5)||(e.tel!=null&&e.tel>=corte);e.nivel=e.graus>=2&&m?2:e.graus>=2||m?1:0});
 const NIV=['#d0d5dd','#f5b971','#c2410c'];
-const CAM={nivel:['Atenção',e=>['#eef0f3','#f5b971','#c2410c'][e.nivel],[['#eef0f3','Normal'],['#f5b971','Observar'],['#c2410c','Alta']]],
+const CAM={nivel:['Onde olhar',e=>['#eef0f3','#f5b971','#c2410c'][e.nivel],[['#eef0f3','Normal'],['#f5b971','Observar'],['#c2410c','Alta']]],
  calor:['Calor previsto',e=>['#eef0f3','#fbe3c4','#ee8c4a','#b23a0b'][e.graus],[['#eef0f3','Na média'],['#fbe3c4','até 1 °C'],['#ee8c4a','até 2 °C'],['#b23a0b','3 °C+']]],
- energia:['Energia',e=>e.en==null?'#98a2b3':e.en>=7?'#b23a0b':e.en>=5?'#ee8c4a':e.en>0?'#fbe3c4':'#eef0f3',[['#fbe3c4','<5%'],['#ee8c4a','5–7%'],['#b23a0b','7%+'],['#98a2b3','sem medida']]],
- telecom:['Telecom',e=>e.tel==null?CZ:`rgb(${[238,240,243].map((v,i)=>Math.round(v+([52,64,84][i]-v)*e.tel/mxTel)).join(',')})`,[['#eef0f3','menos reclamações'],['#344054','mais']]]};
+ energia:['Aumento de energia',e=>e.en==null?'#98a2b3':e.en>=7?'#b23a0b':e.en>=5?'#ee8c4a':e.en>0?'#fbe3c4':'#eef0f3',[['#fbe3c4','<5%'],['#ee8c4a','5–7%'],['#b23a0b','7%+'],['#98a2b3','sem medida']]],
+ telecom:['Reclamações',e=>e.tel==null?CZ:`rgb(${[238,240,243].map((v,i)=>Math.round(v+([52,64,84][i]-v)*e.tel/mxTel)).join(',')})`,[['#eef0f3','menos reclamações'],['#344054','mais']]]};
 let reg='BR',uf=null,cam='nivel';
 const sel=()=>uf?E.filter(e=>e.uf===uf):reg==='BR'?E:E.filter(e=>e.reg===reg);
 const regAtual=()=>uf?E.find(e=>e.uf===uf).reg:reg;
@@ -54,38 +53,30 @@ const desenha=(id,w,h,c)=>$(id).innerHTML=`<svg width="${w}" height="${h}">${c}<
 function kpi(id,t,v,s,cor){$(id).style.setProperty('--cor',cor||'');$(id).innerHTML=`<h2>${t}</h2><div class="num">${v}</div><small>${s}</small>`}
 function kpis(){const L=sel(),r=regAtual(),medidas=Object.keys(res).filter(k=>!SEM.includes(k)).sort((a,b)=>res[b].pct_por_grau_acima-res[a].pct_por_grau_acima);
  const k=r==='BR'?medidas[0]:r,ok=k&&!SEM.includes(k)&&res[k];
- kpi('k1','Carga a cada +1 °C',ok?'+'+nf(res[k].pct_por_grau_acima)+'%':'—',ok?(r==='BR'?'maior: '+RG[k]:RG[k]+' · acima de '+nf(res[k].limiar_c)+' °C'):'resultado instável',ok?'var(--calor)':'');
- const altos=L.filter(e=>e.nivel===2).length;kpi('k2','Atenção alta',uf?['Normal','Observar','Alta'][L[0].nivel]:altos,uf?local():`de ${L.length} estados · ${local()}`,(uf?L[0].nivel===2:altos)?'var(--calor)':'');
- const q=L.filter(e=>e.graus>=2).length;kpi('k3','Calor previsto',uf?['Na média','até 1 °C','até 2 °C','3 °C+'][L[0].graus]:q,uf?'acima da média':'estados com 2 °C ou mais',q?'var(--atencao)':'');
- const c=L.filter(e=>e.tel!=null),m=c.reduce((a,e)=>a+e.tel,0)/(c.length||1);kpi('k4','Reclamações de falha no verão',c.length?nf(m):'—','por 100 mil hab./mês'+(uf?'':' · média dos estados'),m>=corte?'var(--atencao)':'');}
-function mapa(){const [,f,l]=CAM[cam];$('tmapa').textContent='Mapa · '+CAM[cam][0]+' (clique em um estado)';
+ kpi('k1','Energia a mais para cada 1 °C',ok?'+'+nf(res[k].pct_por_grau_acima)+'%':'—',ok?`${r==='BR'?'no '+RG[k]+', a região mais sensível':RG[k]}, em dias acima de ${nf(res[k].limiar_c)} °C`:'sem número confiável para o Norte',ok?'var(--calor)':'');
+ const altos=L.filter(e=>e.nivel===2).length;kpi('k2',uf?'Situação neste verão':'Estados que pedem atenção',uf?['Normal','Observar','Atenção alta'][L[0].nivel]:altos,uf?local():`de ${L.length}: muito calor somado a impacto em energia ou muitas reclamações`,(uf?L[0].nivel===2:altos)?'var(--calor)':'');
+ const q=L.filter(e=>e.graus>=2).length;kpi('k3','Calor previsto para o verão',uf?['Na média','até 1 °C','até 2 °C','3 °C ou mais'][L[0].graus]:q,uf?'acima da média histórica':'estados com 2 °C ou mais acima da média',q?'var(--atencao)':'');
+ const c=L.filter(e=>e.tel!=null),m=c.reduce((a,e)=>a+e.tel,0)/(c.length||1);kpi('k4','Reclamações de falha em telecom',c.length?nf(m):'—','por mês de verão, a cada 100 mil habitantes'+(uf?'':' (média dos estados)'),m>=corte?'var(--atencao)':'');}
+function mapa(){const [,f,l]=CAM[cam];const T={nivel:['Onde olhar neste verão','Vermelho: muito calor previsto e impacto em energia ou muitas reclamações.'],calor:['Quanto mais quente que o normal','Previsão do INMET para janeiro a março de 2027.'],energia:['Quanto o consumo de energia pode subir','Nos dias quentes, se o calor previsto se confirmar.'],telecom:['Onde mais se reclama de falhas','Reclamações por habitante nos três últimos verões.']};
+ $('tmapa').textContent=T[cam][0];$('emapa').textContent=T[cam][1];
  $('mapa').innerHTML=`<svg width="100%" height="100%" viewBox="${M.viewBox}">${E.map(e=>`<path data-u="${e.uf}" d="${M.estados[e.uf][1]}" fill="${f(e)}" class="${e.uf===uf?'sel':!uf&&reg!=='BR'&&e.reg!==reg?'fora':''}"><title>${e.nome}\nCalor: ${e.graus} °C\nEnergia: ${e.en==null?'sem medida':'+'+nf(e.en)+'%'}\nReclamações: ${e.tel==null?'—':nf(e.tel)}</title></path>`).join('')}</svg>`;
  $('leg').innerHTML=l.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
  document.querySelectorAll('path').forEach(p=>p.onclick=()=>{uf=uf===p.dataset.u?null:p.dataset.u;reg=uf?E.find(e=>e.uf===uf).reg:'BR';tudo()})}
 function tabela(){const L=(reg==='BR'?E:E.filter(e=>e.reg===reg)).slice().sort((a,b)=>b.nivel-a.nivel||(b.en??-1)-(a.en??-1)||(b.tel??0)-(a.tel??0));
- $('tab').innerHTML=`<table><thead><tr><th>Estado</th><th>Calor</th><th>Energia</th><th>Reclam.</th></tr></thead><tbody>${L.map(e=>`<tr data-u="${e.uf}" class="${e.uf===uf?'sel':''}"><td><span class="bol" style="background:${NIV[e.nivel]}"></span>${e.nome}</td><td>${e.graus} °C</td><td>${e.en==null?'—':'+'+nf(e.en)+'%'}</td><td>${e.tel==null?'—':nf(e.tel)}</td></tr>`).join('')}</tbody></table>`;
+ $('tab').innerHTML=`<table><thead><tr><th>Estado</th><th title="Graus acima da média previstos">Calor a mais</th><th title="Aumento de consumo nos dias quentes">Energia a mais</th><th title="Reclamações de falha por 100 mil habitantes ao mês no verão">Reclama&shy;ções</th></tr></thead><tbody>${L.map(e=>`<tr data-u="${e.uf}" class="${e.uf===uf?'sel':''}"><td><span class="bol" style="background:${NIV[e.nivel]}"></span>${e.nome}</td><td>${e.graus} °C</td><td>${e.en==null?'—':e.en?'+'+nf(e.en)+'%':'0%'}</td><td>${e.tel==null?'—':nf(e.tel)}</td></tr>`).join('')}</tbody></table>`;
  document.querySelectorAll('tbody tr').forEach(t=>t.onclick=()=>{uf=uf===t.dataset.u?null:t.dataset.u;reg=uf?E.find(e=>e.uf===uf).reg:reg;tudo()})}
-function eixo(lo,hi,y,w,fmt){return [0,.5,1].map(p=>{const v=lo+(hi-lo)*p;return `<line x1="46" x2="${w}" y1="${y(v)}" y2="${y(v)}" stroke="var(--linha)"/><text x="0" y="${y(v)+4}">${fmt(v)}</text>`}).join('')}
-function mensal(){const r=regAtual();const mapa={};D.energia_mensal.filter(e=>(r==='BR'||e[0]===r)&&e[4]>=25).forEach(e=>{(mapa[e[1]]??=[]).push(e[2])});
- const n=r==='BR'?4:1,s=Object.entries(mapa).filter(([,v])=>v.length===n).map(([m,v])=>[m,v.reduce((a,b)=>a+b,0)/1000]).sort();
- $('tmensal').textContent='Carga média mensal (GW) · '+RG[r]+(r==='BR'?' (meses com as 4 regiões)':'');
- const [w,h]=caixa('mensal');if(s.length<2){desenha('mensal',w,h,'<text x="0" y="20">Sem dados suficientes</text>');return}
- const idx=m=>(+m.slice(0,4))*12+(+m.slice(5))-1,a=idx(s[0][0]),b=idx(s.at(-1)[0]),vs=s.map(d=>d[1]),lo=Math.min(...vs),hi=Math.max(...vs),x=m=>46+(idx(m)-a)/(b-a)*(w-52),y=v=>h-18-(v-lo)/(hi-lo||1)*(h-28);
- desenha('mensal',w,h,eixo(lo,hi,y,w,v=>nf(v))+s.slice(1).map((d,i)=>idx(d[0])-idx(s[i][0])===1?`<line x1="${x(s[i][0])}" y1="${y(s[i][1])}" x2="${x(d[0])}" y2="${y(d[1])}" stroke="var(--serie)" stroke-width="2"/>`:'').join('')+s.map(d=>`<circle cx="${x(d[0])}" cy="${y(d[1])}" r="3" fill="transparent"><title>${d[0]}: ${nf(d[1])} GW</title></circle>`).join('')+s.filter(d=>d[0].endsWith('-01')).map(d=>`<text x="${x(d[0])}" y="${h-3}" text-anchor="middle">${d[0].slice(0,4)}</text>`).join(''))}
 function temp(){let r=regAtual();if(r==='BR')r='NE';const s=D.dispersao.filter(d=>d[0]===r),ok=!SEM.includes(r),L=res[r]?.limiar_c;
- $('ttemp').innerHTML=`Carga por temperatura do dia (GW) · ${RG[r]} · <span style="color:var(--calor)">${ok?'vermelho = calor pesando':'medida instável'}</span>`;
+ $('ttemp').textContent=ok?`Quanto mais quente o dia, mais energia: ${RG[r]}`:`Consumo por temperatura: ${RG[r]}`;
+ $('etemp').innerHTML=`Consumo médio em dias úteis (em gigawatts) conforme a temperatura do dia, 2016 a 2026. ${ok?`<b style="color:var(--calor)">Em vermelho: a partir de ${nf(L)} °C, onde o calor passa a pesar.</b>`:'Nesta região o modelo não separa o efeito do calor.'}`;
  const [w,h]=caixa('temp');if(!s.length){desenha('temp',w,h,'');return}
  const vs=s.map(d=>d[2]/1000),hi=Math.max(...vs),bw=(w-6)/s.length;
  desenha('temp',w,h,s.map((d,i)=>{const v=d[2]/1000,hh=v/hi*(h-34),px=3+i*bw;return `<rect x="${px+2}" y="${h-18-hh}" width="${bw-4}" height="${hh}" rx="2" fill="${ok&&d[1]>=L?'var(--calor)':'var(--neutro)'}"><title>${d[1]} °C: ${nf(v)} GW (${d[3]} dias)</title></rect><text x="${px+bw/2}" y="${h-22-hh}" text-anchor="middle">${bw>30?nf(v):''}</text><text x="${px+bw/2}" y="${h-4}" text-anchor="middle">${d[1]}°</text>`}).join(''))}
-function anos(){const ids=new Set(sel().map(e=>e.uf)),fim=D.periodo[1].slice(3),t={};(D.falhas_uf_ano||[]).filter(d=>ids.has(d[0])&&d[1]<fim).forEach(d=>t[d[1]]=(t[d[1]]||0)+d[2]);
- const s=Object.entries(t).sort();$('tanos').textContent='Reclamações de falha por ano (mil) · '+local();const [w,h]=caixa('anos'),hi=Math.max(1,...s.map(d=>d[1])),bw=w/(s.length||1);
- desenha('anos',w,h,s.map(([a,v],i)=>{const hh=v/hi*(h-34),px=i*bw;return `<rect x="${px+4}" y="${h-18-hh}" width="${bw-8}" height="${hh}" rx="2" fill="var(--serie)"/><text x="${px+bw/2}" y="${h-22-hh}" text-anchor="middle">${nf(v/1000,v<1e4?1:0)}</text><text x="${px+bw/2}" y="${h-4}" text-anchor="middle">${a}</text>`}).join(''))}
-function chance(){const rot={prop_quente_anom:'Dias muito quentes',prop_chuva_forte_anom:'Dias de chuva forte',chuva_media_anom:'Chuva média'},T=D.telecom.filter(t=>isFinite(t.razao_de_chances));const [w,h]=caixa('chance');if(!T.length){desenha('chance',w,h,'');return}
- const lo=Math.min(.8,...T.map(t=>t.ic95_min)),hi=Math.max(1.4,...T.map(t=>t.ic95_max)),x=v=>130+(v-lo)/(hi-lo)*(w-145),passo=(h-10)/T.length;
- desenha('chance',w,h,`<line x1="${x(1)}" x2="${x(1)}" y1="0" y2="${h}" stroke="var(--neutro)" stroke-dasharray="4 3"/>`+T.map((t,i)=>{const y=passo*i+passo/2+6,c=t.ic95_min>1?'var(--calor)':t.ic95_min>.99?'var(--atencao)':'var(--neutro)',nota=t.ic95_min>1?'associado':t.ic95_min>.99?'indício fraco':'sem efeito claro';
- return `<text x="0" y="${y+4}">${rot[t.variavel]||t.variavel}</text><line x1="${x(t.ic95_min)}" x2="${x(t.ic95_max)}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="3"/><circle cx="${x(t.razao_de_chances)}" cy="${y}" r="5" fill="${c}"/><text x="${x(t.razao_de_chances)}" y="${y-8}" text-anchor="middle">${nf(t.razao_de_chances,2)} · ${nota}</text>`}).join(''))}
+function chance(){const rot={prop_quente_anom:'Mais dias muito quentes que o normal',prop_chuva_forte_anom:'Mais dias de chuva forte que o normal',chuva_media_anom:'Mais chuva que o normal'};
+ const pc=v=>(v>=1?'+':'−')+nf(Math.abs(v-1)*100,Math.abs(v-1)<.01?1:0)+'%';
+ $('chance').innerHTML=D.telecom.filter(t=>isFinite(t.razao_de_chances)).map(t=>{const [cls,txt]=t.ic95_min>1?['sim','Há relação']:t.ic95_min>.99?['fraco','Indício fraco']:['','Não comprovado'];
+ return `<div class="lin"><span>${rot[t.variavel]}</span><span class="tag ${cls}">${txt}</span><b>${pc(t.razao_de_chances)} de chance</b><small>margem: ${pc(t.ic95_min)} a ${pc(t.ic95_max)}</small></div>`}).join('');}
 function botoes(id,itens,atual,f){$(id).innerHTML=itens.map(([k,t])=>`<button data-k="${k}" aria-pressed="${k===atual}">${t}</button>`).join('');$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>f(b.dataset.k))}
-function tudo(){botoes('fReg',Object.entries(RG),reg,k=>{reg=k;uf=null;tudo()});botoes('fCam',Object.entries(CAM).map(([k,c])=>[k,c[0]]),cam,k=>{cam=k;tudo()});kpis();mapa();tabela();mensal();temp();anos();chance()}
-$('rodape').textContent=`Fontes: ONS, INMET, Anatel · dados de ${D.periodo[0]} a ${D.periodo[1]} · ver notas e critérios`;
+function tudo(){botoes('fReg',Object.entries(RG),reg,k=>{reg=k;uf=null;tudo()});botoes('fCam',Object.entries(CAM).map(([k,c])=>[k,c[0]]),cam,k=>{cam=k;tudo()});kpis();chance();mapa();tabela();temp()}
+$('rodape').textContent=`Fontes: ONS, INMET, Anatel · dados de ${D.periodo[0]} a ${D.periodo[1]} · como os números foram calculados`;
 tudo();let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(tudo,150)});
 </script></body></html>

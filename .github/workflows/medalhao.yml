@@ -1,0 +1,46 @@
+name: medalhao
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [pipeline-calor-energia, telecom]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: [medalhao.py, "sql/**", .github/workflows/medalhao.yml]
+permissions:
+  contents: read
+jobs:
+  medalhao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python tests/teste_medalhao.py
+      - name: Configurar chave da Oracle
+        env:
+          OCI_USER: ${{ secrets.OCI_USER }}
+          OCI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
+          OCI_TENANCY: ${{ secrets.OCI_TENANCY }}
+          OCI_PRIVATE_KEY: ${{ secrets.OCI_PRIVATE_KEY }}
+        run: |
+          umask 077
+          mkdir -p ~/.oci
+          printf '%s\n' "$OCI_PRIVATE_KEY" > ~/.oci/key.pem
+          printf '[DEFAULT]\nuser=%s\nfingerprint=%s\ntenancy=%s\nregion=sa-saopaulo-1\nkey_file=%s\n' \
+            "$(echo "$OCI_USER" | tr -d '[:space:]')" "$(echo "$OCI_FINGERPRINT" | tr -d '[:space:]')" \
+            "$(echo "$OCI_TENANCY" | tr -d '[:space:]')" "$HOME/.oci/key.pem" > ~/.oci/config
+      - run: python medalhao.py 2>&1 | tee medalhao.log
+        shell: bash
+        env:
+          OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: camada-gold
+          path: |
+            saida/medalhao/gold/
+            medalhao.log

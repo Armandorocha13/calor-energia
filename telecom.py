@@ -146,7 +146,14 @@ def main():
     landing = p.DADOS / "landing"
     clima = []
     for ano in range(p.ANO_INICIAL, p.ANO_FINAL + 1):
-        clima.append(ler_clima(p.baixar(p.URL_INMET.format(ano=ano), landing / f"inmet_{ano}.zip")))
+        try:
+            zip_ano = p.baixar(p.URL_INMET.format(ano=ano), landing / f"inmet_{ano}.zip")
+        except RuntimeError as erro:
+            if ano < 2026:
+                raise
+            log.warning("Ano %d ainda indisponivel: %s", ano, erro)
+            continue
+        clima.append(ler_clima(zip_ano))
         log.info("Clima %d lido", ano)
     anatel = p.baixar(URL_ANATEL, landing / "anatel_reclamacoes.zip")
     with zipfile.ZipFile(anatel) as z:
@@ -156,6 +163,7 @@ def main():
 
     base = montar_base(falhas, clima_mensal(pd.concat(clima)))
     resultado = modelar(base)
+    log.info("Periodo da base: %s a %s", base["mes"].min(), base["mes"].max())
     p.SAIDA.mkdir(parents=True, exist_ok=True)
     for nome, df in (("telecom_base", base), ("telecom_resultado", resultado), ("telecom_categorias", categorias)):
         df.to_csv(p.SAIDA / f"{nome}.csv", index=False)

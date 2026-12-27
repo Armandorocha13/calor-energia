@@ -18,7 +18,7 @@ import pandas as pd
 import requests
 
 ANO_INICIAL = int(os.getenv("ANO_INICIAL", "2016"))
-ANO_FINAL = int(os.getenv("ANO_FINAL", "2025"))
+ANO_FINAL = int(os.getenv("ANO_FINAL", "2026"))
 DADOS = Path(os.getenv("PASTA_DADOS", "dados"))
 SAIDA = Path(os.getenv("PASTA_SAIDA", "saida"))
 
@@ -219,8 +219,14 @@ def main():
     anos = range(ANO_INICIAL, ANO_FINAL + 1)
     originais, cargas, estacoes = [], [], []
     for ano in anos:
-        ons = baixar(URL_ONS.format(ano=ano), DADOS / "landing" / f"ons_carga_{ano}.csv")
-        inmet = baixar(URL_INMET.format(ano=ano), DADOS / "landing" / f"inmet_{ano}.zip")
+        try:
+            ons = baixar(URL_ONS.format(ano=ano), DADOS / "landing" / f"ons_carga_{ano}.csv")
+            inmet = baixar(URL_INMET.format(ano=ano), DADOS / "landing" / f"inmet_{ano}.zip")
+        except RuntimeError as erro:
+            if ano < 2026:
+                raise
+            log.warning("Ano %d ainda indisponivel: %s", ano, erro)
+            continue
         originais += [ons, inmet]
         cargas.append(ler_ons(ons))
         estacoes.append(ler_inmet(inmet))
@@ -231,6 +237,7 @@ def main():
     copias = [Path(shutil.copy2(a, raw / a.name)) for a in originais]
 
     base = montar_base(pd.concat(cargas), temperatura_regional(pd.concat(estacoes)))
+    log.info("Periodo da base: %s a %s", base["data"].min().date(), base["data"].max().date())
     if base.empty:
         sys.exit("Base vazia: datas ou regioes nao casaram entre ONS e INMET")
     resultados, previsoes = modelar(base)

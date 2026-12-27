@@ -150,7 +150,7 @@ def temperatura_regional(estacoes):
 def montar_base(carga, temperatura):
     base = carga.merge(temperatura, on=["data", "regiao"], how="inner").sort_values(["regiao", "data"])
     feriados = holidays.country_holidays("BR", years=range(ANO_INICIAL, ANO_FINAL + 1))
-    base["dia_semana"] = base["data"].dt.dayofweek
+    base["dia_semana"] = base["data"].dt.day_of_week
     base["feriado"] = base["data"].dt.date.map(lambda d: int(d in feriados))
     base["mes"] = base["data"].dt.month
     base["pos_mmgd"] = (base["data"] >= INICIO_MMGD).astype(int)
@@ -179,7 +179,7 @@ def modelar(base):
     for regiao, df in base.groupby("regiao"):
         y = df["carga_mwmed"].to_numpy(float)
         melhor = None
-        for limiar in np.arange(18, 28.5, 0.5):
+        for limiar in np.arange(18, 32.5, 0.5):
             X = matriz(df, limiar)
             coef = np.linalg.lstsq(X.to_numpy(), y, rcond=None)[0]
             erro = float(((y - X.to_numpy() @ coef) ** 2).sum())
@@ -210,7 +210,7 @@ def enviar_oci(arquivos_por_bucket):
     envio = oci.object_storage.UploadManager(cliente)
     for bucket, arquivos in arquivos_por_bucket.items():
         for arquivo in arquivos:
-            envio.upload_file(namespace, bucket, arquivo.name, str(arquivo))
+            envio.upload_file(namespace.strip(), bucket, arquivo.name, str(arquivo))
             log.info("Enviado %s -> %s", arquivo.name, bucket)
 
 

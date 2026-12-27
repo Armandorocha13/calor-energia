@@ -2,6 +2,8 @@ name: pipeline-calor-energia
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "17 10 * * 1"  # segunda, 07:17 de Brasilia
   push:
     branches: [main]
     paths: [pipeline.py, requirements.txt, .github/workflows/pipeline.yml]
@@ -20,8 +22,23 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python tests/teste_sintetico.py
+      - name: Configurar chave da Oracle
+        env:
+          OCI_USER: ${{ secrets.OCI_USER }}
+          OCI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
+          OCI_TENANCY: ${{ secrets.OCI_TENANCY }}
+          OCI_PRIVATE_KEY: ${{ secrets.OCI_PRIVATE_KEY }}
+        run: |
+          umask 077
+          mkdir -p ~/.oci
+          printf '%s\n' "$OCI_PRIVATE_KEY" > ~/.oci/key.pem
+          printf '[DEFAULT]\nuser=%s\nfingerprint=%s\ntenancy=%s\nregion=sa-saopaulo-1\nkey_file=%s\n' \
+            "$(echo "$OCI_USER" | tr -d '[:space:]')" "$(echo "$OCI_FINGERPRINT" | tr -d '[:space:]')" \
+            "$(echo "$OCI_TENANCY" | tr -d '[:space:]')" "$HOME/.oci/key.pem" > ~/.oci/config
       - run: python pipeline.py 2>&1 | tee pipeline.log
         shell: bash
+        env:
+          OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

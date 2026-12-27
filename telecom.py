@@ -1,6 +1,7 @@
 """Clima x falhas de telecom: reclamacoes da Anatel + temperatura e chuva do INMET, por estado e mes."""
 import io
 import logging
+import shutil
 import zipfile
 from pathlib import Path
 
@@ -158,6 +159,13 @@ def main():
     p.SAIDA.mkdir(parents=True, exist_ok=True)
     for nome, df in (("telecom_base", base), ("telecom_resultado", resultado), ("telecom_categorias", categorias)):
         df.to_csv(p.SAIDA / f"{nome}.csv", index=False)
+    raw = p.DADOS / "raw"
+    raw.mkdir(parents=True, exist_ok=True)
+    p.enviar_oci({
+        "landing": [anatel],
+        "raw": [Path(shutil.copy2(anatel, raw / anatel.name))],
+        "curated": sorted(p.SAIDA.glob("telecom_*.csv")),
+    })
     log.info("Linhas: %d | estados: %d | meses anormais: %.1f%%",
              len(base), base["uf"].nunique(), 100 * base["anormal"].mean())
     log.info("Falhas por ano:\n%s", base.groupby(base["mes"].str[:4])["falhas"].sum().to_string())

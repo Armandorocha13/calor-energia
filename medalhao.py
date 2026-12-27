@@ -181,6 +181,10 @@ def resumo(con, resultados, telecom):
                                 WHERE mes >= '2016' GROUP BY ALL ORDER BY 1"""),
         "falhas_uf_ano": linhas("""SELECT uf, substr(mes, 1, 4), sum(falhas) FROM gold_telecom_mensal
                                    WHERE mes >= '2016' GROUP BY ALL ORDER BY 1, 2"""),
+        "clima_uf": linhas("""SELECT uf, month(data), round(avg(temp_max) FILTER (WHERE year(data) < 2026), 1),
+                                     round(avg(temp_max) FILTER (WHERE year(data) = 2026), 1),
+                                     count(temp_max) FILTER (WHERE year(data) = 2026)
+                              FROM silver_clima_diario GROUP BY ALL ORDER BY 1, 2"""),
         "risco": linhas("SELECT uf, regiao, calor_graus, nota, falhas_100mil_mes FROM gold_risco_verao"),
         "energia_resultados": resultados.round(3).to_dict("records"),
         "telecom": [] if telecom is None else telecom.round(3).to_dict("records"),

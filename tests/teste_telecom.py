@@ -16,6 +16,18 @@ csv = ("\ufeffSOLICITAÇÕES;AnoMês;UF;TipoAtendimento;Assunto;Problema\n"
 total, cat = t.ler_reclamacoes(io.BytesIO(csv.encode("utf-8")))
 assert total[["reclamacoes", "falhas"]].values.tolist() == [[5, 3]], total
 
+import zipfile
+
+cab = "\ufeffSOLICITAÇÕES;AnoMês;UF;TipoAtendimento;Assunto;Problema\n"
+linha = "{};{};SP;Reclamação;Qualidade, Funcionamento e Reparo;Sem sinal\n"
+buf = io.BytesIO()
+with zipfile.ZipFile(buf, "w") as z:
+    z.writestr("x/reclamacoes.csv", (cab + linha.format(1, "2019-12") + linha.format(7, "2020-01")).encode("utf-8"))
+    z.writestr("x/reclamacoes_contexto.csv", (cab + linha.format(4, "2020-01")).encode("utf-8"))
+with zipfile.ZipFile(buf) as z:
+    junto, _ = t.ler_bases(z)
+assert junto[["mes", "falhas"]].values.tolist() == [["2019-12", 1], ["2020-01", 4]], junto
+
 linhas = ["X:;Y"] * 8 + ["Data;Hora UTC;PRECIPITAÇÃO TOTAL, HORÁRIO (mm);TEMPERATURA DO AR - BULBO SECO, HORARIA (°C);"]
 linhas += [f"2020/01/01;{h:02d}00 UTC;1,5;{20 + h % 10},0;" for h in range(24)]
 dia = t.ler_estacao("\n".join(linhas).encode("latin-1"))

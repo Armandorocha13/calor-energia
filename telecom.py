@@ -89,6 +89,22 @@ def ler_reclamacoes(arquivo):
     return total, cat
 
 
+def ler_bases(z):
+    """Junta os dois arquivos da Anatel sem contar em dobro os meses em comum.
+
+    reclamacoes.csv vai de 2015 a mai/2020; reclamacoes_contexto.csv, de 2020 em diante.
+    """
+    totais, categorias = [], []
+    for sufixo, inicio, fim in (("reclamacoes.csv", "0000-00", "2019-12"),
+                                ("reclamacoes_contexto.csv", "2020-01", "9999-99")):
+        alvo = next(n for n in z.namelist() if n.split("/")[-1] == sufixo)
+        with z.open(alvo) as f:
+            total, cat = ler_reclamacoes(f)
+        totais.append(total[total["mes"].between(inicio, fim)])
+        categorias.append(cat.assign(arquivo=sufixo))
+    return pd.concat(totais, ignore_index=True), pd.concat(categorias, ignore_index=True)
+
+
 def montar_base(falhas, clima):
     """Mes anormal: falhas 20% acima da mediana dos 12 meses anteriores do mesmo estado."""
     f = falhas.sort_values(["uf", "mes"]).copy()
@@ -133,11 +149,9 @@ def main():
         log.info("Clima %d lido", ano)
     anatel = p.baixar(URL_ANATEL, landing / "anatel_reclamacoes.zip")
     with zipfile.ZipFile(anatel) as z:
-        alvo = next(n for n in z.namelist() if n.endswith("/reclamacoes.csv") or n == "reclamacoes.csv")
-        with z.open(alvo) as f:
-            falhas, categorias = ler_reclamacoes(f)
+        falhas, categorias = ler_bases(z)
     falhas = falhas[falhas["mes"].between(f"{p.ANO_INICIAL - 1}-01", f"{p.ANO_FINAL}-12")]
-    log.info("Categorias contadas como falha:\n%s", categorias.head(25).to_string(index=False))
+    log.info("Categorias contadas como falha:\n%s", categorias.groupby("arquivo").head(15).to_string(index=False))
 
     base = montar_base(falhas, clima_mensal(pd.concat(clima)))
     resultado = modelar(base)

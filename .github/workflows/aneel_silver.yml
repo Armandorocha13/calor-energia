@@ -1,0 +1,34 @@
+name: aneel_silver
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [aneel_silver.py, .github/workflows/aneel_silver.yml]
+permissions:
+  contents: read
+jobs:
+  aneel_silver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Configurar chave da Oracle
+        env:
+          OCI_USER: ${{ secrets.OCI_USER }}
+          OCI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
+          OCI_TENANCY: ${{ secrets.OCI_TENANCY }}
+          OCI_PRIVATE_KEY: ${{ secrets.OCI_PRIVATE_KEY }}
+        run: |
+          umask 077
+          mkdir -p ~/.oci
+          printf '%s\n' "$OCI_PRIVATE_KEY" > ~/.oci/key.pem
+          printf '[DEFAULT]\nuser=%s\nfingerprint=%s\ntenancy=%s\nregion=sa-saopaulo-1\nkey_file=%s\n' \
+            "$(echo "$OCI_USER" | tr -d '[:space:]')" "$(echo "$OCI_FINGERPRINT" | tr -d '[:space:]')" \
+            "$(echo "$OCI_TENANCY" | tr -d '[:space:]')" "$HOME/.oci/key.pem" > ~/.oci/config
+      - run: python aneel_silver.py
+        env:
+          OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}

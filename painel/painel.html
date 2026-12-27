@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calor, energia e telecom</title>
+<style>
+:root{--fundo:#fff;--texto:#1f2430;--suave:#667085;--linha:#e4e7ec;--cinza:#f7f8fa;--neutro:#98a2b3;--calor:#c2410c;--atencao:#b45309;--atencao-bg:#fef3e2;--calor-bg:#fdeee7;--serie:#475467}
+*{box-sizing:border-box}body{margin:0;background:var(--fundo);color:var(--texto);font:15px/1.55 Inter,"Segoe UI",Arial,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:32px 20px 56px}
+h1{font-size:26px;margin:0 0 4px;font-weight:650}h2{font-size:17px;margin:0 0 4px;font-weight:650}
+p{margin:0}.sub{color:var(--suave);font-size:13px}
+header{border-bottom:1px solid var(--linha);padding-bottom:18px;margin-bottom:24px}
+.grade{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:16px}
+.duas{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}@media(max-width:520px){.duas{grid-template-columns:1fr}}
+.cartao{border:1px solid var(--linha);border-radius:10px;padding:18px;min-width:0}
+.num{font-size:30px;font-weight:650;font-variant-numeric:tabular-nums;margin:6px 0 2px}
+.selo{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--cinza);color:var(--suave)}
+.selo.forte{background:var(--calor-bg);color:var(--calor)}.selo.medio{background:var(--atencao-bg);color:var(--atencao)}
+svg{width:100%;height:auto;display:block;margin-top:12px}svg text{font:12px Inter,"Segoe UI",Arial,sans-serif;fill:var(--suave)}
+.rolar{overflow-x:auto}table{border-collapse:collapse;width:100%;margin-top:12px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--linha)}th{color:var(--suave);font-weight:600;font-size:12px}
+select{font:inherit;padding:5px 8px;border:1px solid var(--linha);border-radius:6px;background:#fff}
+ul{margin:10px 0 0;padding-left:18px}li{margin-bottom:6px}
+</style></head><body><main>
+<header><h1>Calor, energia e telecom no Brasil</h1>
+<p class="sub">Como o clima se relaciona com o consumo de energia e com as reclamações de falha em telecomunicações. Fontes: ONS, INMET e Anatel.</p>
+<p class="sub" id="periodo"></p></header>
+
+<h2>Quanto o consumo sobe a cada +1 °C</h2>
+<p class="sub" style="margin-bottom:12px">Acima da temperatura em que o calor passa a pesar em cada região.</p>
+<section class="grade" id="cartoes"></section>
+
+<section class="grade duas">
+<div class="cartao"><h2>Sensibilidade ao calor por região</h2><p class="sub">Aumento da carga por +1 °C</p><div id="barras"></div></div>
+<div class="cartao"><h2>Clima e picos de reclamação</h2><p class="sub">Razão de chances e intervalo de 95%. Acima de 1 indica mais chance.</p><div id="chances"></div></div>
+</section>
+
+<section class="grade duas">
+<div class="cartao"><h2>Reclamações de falha por ano</h2><p class="sub">Interrupção, lentidão, falta de sinal e reparo. Só anos completos.</p><div id="falhas"></div></div>
+<div class="cartao" id="mensalCartao"><h2>Carga média por mês</h2><p class="sub">Região <select id="regiao"></select></p><div id="mensal"></div></div>
+</section>
+
+<section class="cartao" style="margin-bottom:16px"><h2>Cenário para o verão 2026/2027</h2>
+<p class="sub">Calor previsto pelo INMET (dezembro a março) cruzado com a sensibilidade medida. É um cenário, não uma previsão nossa.</p>
+<div class="rolar"><table><thead><tr><th>Região</th><th>Calor previsto acima da média</th><th>Sensibilidade medida</th><th>Atenção em energia</th></tr></thead><tbody id="verao"></tbody></table></div></section>
+
+<section class="cartao"><h2>Como ler estes números</h2><ul>
+<li>São associações. Não provam que o calor causa as falhas de telecom.</li>
+<li>O sinal de telecom é fraco: o intervalo do calor ainda inclui 1 (sem efeito).</li>
+<li>O resultado do Norte é instável: mudou muito ao incluir 2026 e não deve ser usado para decisão.</li>
+<li>Faltam leituras de estações do INMET, principalmente no Nordeste.</li>
+<li>2026 ainda não fechou.</li></ul></section>
+</main>
+<script>
+const D = {"periodo": "Versão parcial. Energia: 2016 a 2026 (ano em andamento). Telecom: janeiro de 2016 a novembro de 2026.", "energia_resultados": [{"regiao": "N", "limiar_c": 29.5, "pct_por_grau_acima": 9.27, "r2": 0.93}, {"regiao": "NE", "limiar_c": 25.5, "pct_por_grau_acima": 3.88, "r2": 0.87}, {"regiao": "S", "limiar_c": 19.0, "pct_por_grau_acima": 2.76, "r2": 0.89}, {"regiao": "SE", "limiar_c": 21.0, "pct_por_grau_acima": 2.61, "r2": 0.91}], "telecom": [{"nome": "Dias muito quentes", "or": 1.108, "min": 0.999, "max": 1.23, "indicio": true}, {"nome": "Dias de chuva forte", "or": 1.032, "min": 0.86, "max": 1.239, "indicio": false}, {"nome": "Chuva média", "or": 1.149, "min": 0.956, "max": 1.382, "indicio": false}], "falhas_ano": {"2016": 657356, "2017": 576156, "2018": 559375, "2019": 502209, "2020": 557774, "2021": 410159, "2022": 311058, "2023": 271021, "2024": 255807, "2025": 232063}};
+const $ = id => document.getElementById(id), nf = (v,c=1) => v.toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c});
+const nomes = {SE:'Sudeste/Centro-Oeste',S:'Sul',NE:'Nordeste',N:'Norte'}, ordem=['NE','S','SE','N'];
+const res = Object.fromEntries(D.energia_resultados.map(r=>[r.regiao,r]));
+const nivel = r => r==='N' ? ['','Instável'] : res[r].pct_por_grau_acima>=3 ? ['forte','Alta'] : ['medio','Moderada'];
+const cor = r => r==='N' ? 'var(--neutro)' : res[r].pct_por_grau_acima>=3 ? 'var(--calor)' : 'var(--atencao)';
+$('periodo').textContent = D.periodo;
+$('cartoes').innerHTML = ordem.map(r=>`<div class="cartao"><p class="sub">${nomes[r]}</p><p class="num" style="color:${cor(r)}">${r==='N'?'—':'+'+nf(res[r].pct_por_grau_acima)+'%'}</p><p class="sub">${r==='N'?'resultado instável':'a partir de '+nf(res[r].limiar_c)+' °C · R² '+nf(res[r].r2,2)}</p></div>`).join('');
+const svg = (h,c) => `<svg viewBox="0 0 480 ${h}" role="img">${c}</svg>`;
+$('barras').innerHTML = svg(160, ordem.filter(r=>r!=='N').map((r,i)=>{const w=res[r].pct_por_grau_acima/4.5*270, y=14+i*40;
+ return `<text x="0" y="${y+14}">${nomes[r]}</text><rect x="145" y="${y}" width="${w}" height="20" rx="3" fill="${cor(r)}"/><text x="${152+w}" y="${y+14}">+${nf(res[r].pct_por_grau_acima)}%</text>`}).join('')+'<text x="0" y="148">Norte fora do gráfico: resultado instável.</text>');
+const x = v => 170+(v-0.8)/0.6*290;
+$('chances').innerHTML = svg(160, `<line x1="${x(1)}" x2="${x(1)}" y1="8" y2="130" stroke="var(--neutro)" stroke-dasharray="4 4"/><text x="${x(1)}" y="148" text-anchor="middle">1,0 (sem efeito)</text>`+
+ D.telecom.map((t,i)=>{const y=28+i*40, c=t.indicio?'var(--atencao)':'var(--neutro)';
+ return `<text x="0" y="${y+4}">${t.nome}</text><line x1="${x(t.min)}" x2="${x(t.max)}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="3"/><circle cx="${x(t.or)}" cy="${y}" r="6" fill="${c}"/><text x="${x(t.or)}" y="${y-10}" text-anchor="middle">${nf(t.or,2)}</text>`}).join(''));
+const anos=Object.entries(D.falhas_ano), mx=Math.max(...anos.map(a=>a[1]));
+$('falhas').innerHTML = svg(220, anos.map(([a,v],i)=>{const h=v/mx*160, px=4+i*(472/anos.length), w=472/anos.length-8;
+ return `<rect x="${px}" y="${188-h}" width="${w}" height="${h}" rx="3" fill="var(--serie)"/><text x="${px+w/2}" y="${182-h}" text-anchor="middle">${Math.round(v/1000)}</text><text x="${px+w/2}" y="206" text-anchor="middle">${a}</text>`}).join('')+'<text x="0" y="10">mil reclamações</text>');
+const em = D.energia_mensal || [];
+function linha(r){const s=em.filter(e=>e[0]===r).sort((a,b)=>a[1].localeCompare(b[1])).filter(e=>e[4]>=25);
+ const v=s.map(e=>e[2]), lo=Math.min(...v), hi=Math.max(...v), px=i=>48+i*(424/(s.length-1)), py=c=>180-(c-lo)/(hi-lo)*160;
+ $('mensal').innerHTML = svg(210, `<polyline fill="none" stroke="var(--serie)" stroke-width="2" points="${s.map((e,i)=>px(i)+','+py(e[2])).join(' ')}"/>`+
+ [lo,(lo+hi)/2,hi].map(c=>`<text x="0" y="${py(c)+4}">${Math.round(c/1000*10)/10} GW</text>`).join('')+
+ s.map((e,i)=>e[1].endsWith('-01')?`<text x="${px(i)}" y="202" text-anchor="middle">${e[1].slice(2,4)}</text>`:'').join('')+
+ s.map((e,i)=>`<circle cx="${px(i)}" cy="${py(e[2])}" r="4" fill="transparent"><title>${e[1]}: ${Math.round(e[2]).toLocaleString('pt-BR')} MWmed, ${nf(e[3])} °C</title></circle>`).join(''));}
+if(em.length){$('regiao').innerHTML=ordem.map(r=>`<option value="${r}">${nomes[r]}</option>`).join('');$('regiao').onchange=e=>linha(e.target.value);linha('NE');}
+else{$('mensalCartao').innerHTML='<h2>Carga média por mês</h2><p class="sub" style="margin-top:12px">Este gráfico entra quando a camada gold terminar de rodar.</p>';}
+$('verao').innerHTML = [['NE','Mais de 2 °C em várias áreas'],['SE','Até 2 °C no Sudeste; mais de 2 °C em partes do Centro-Oeste'],['S','Até 2 °C; menor no Rio Grande do Sul'],['N','3 °C ou mais em vários estados']]
+ .map(([r,t])=>`<tr><td>${nomes[r]}</td><td>${t}</td><td>${r==='N'?'instável':'+'+nf(res[r].pct_por_grau_acima)+'% por °C'}</td><td><span class="selo ${nivel(r)[0]}">${r==='N'?'Sem medida confiável':nivel(r)[1]}</span></td></tr>`).join('');
+</script></body></html>

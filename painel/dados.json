@@ -1,0 +1,4 @@
+{"periodo":"Versão parcial. Energia: 2016 a 2026 (ano em andamento). Telecom: janeiro de 2016 a novembro de 2026.",
+"energia_resultados":[{"regiao":"N","limiar_c":29.5,"pct_por_grau_acima":9.27,"r2":0.93},{"regiao":"NE","limiar_c":25.5,"pct_por_grau_acima":3.88,"r2":0.87},{"regiao":"S","limiar_c":19.0,"pct_por_grau_acima":2.76,"r2":0.89},{"regiao":"SE","limiar_c":21.0,"pct_por_grau_acima":2.61,"r2":0.91}],
+"telecom":[{"nome":"Dias muito quentes","or":1.108,"min":0.999,"max":1.230,"indicio":true},{"nome":"Dias de chuva forte","or":1.032,"min":0.860,"max":1.239,"indicio":false},{"nome":"Chuva média","or":1.149,"min":0.956,"max":1.382,"indicio":false}],
+"falhas_ano":{"2016":657356,"2017":576156,"2018":559375,"2019":502209,"2020":557774,"2021":410159,"2022":311058,"2023":271021,"2024":255807,"2025":232063}}

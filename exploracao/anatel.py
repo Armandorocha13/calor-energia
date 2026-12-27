@@ -20,3 +20,19 @@ with zipfile.ZipFile("anatel.zip") as z:
                 inicio = [f.readline() for _ in range(6)]
             for linha in inicio:
                 print("  ", linha.decode("utf-8", "replace").rstrip()[:700])
+
+# periodo coberto por cada arquivo
+print("=== PERIODO ===")
+with zipfile.ZipFile("anatel.zip") as z:
+    for nome in z.namelist():
+        if not nome.lower().endswith(".csv"):
+            continue
+        total = None
+        with z.open(nome) as f:
+            for parte in pd.read_csv(f, sep=";", encoding="utf-8-sig", dtype=str,
+                                     usecols=["DataExtracao", "AnoMês", "SOLICITAÇÕES"], chunksize=500_000):
+                parte["n"] = pd.to_numeric(parte["SOLICITAÇÕES"], errors="coerce")
+                s = parte.groupby("AnoMês").agg(n=("n", "sum"), extracao=("DataExtracao", "max"))
+                total = s if total is None else pd.concat([total, s]).groupby(level=0).agg({"n": "sum", "extracao": "max"})
+        print(nome, total.index.min(), "a", total.index.max())
+        print(total.to_string())

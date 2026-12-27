@@ -31,7 +31,7 @@ def main():
                 with open(local, "wb") as f:
                     for bloco in d.iter_content(1 << 20):
                         f.write(bloco)
-            linhas = duckdb.sql(f"SELECT count(*) FROM '{nome}'").fetchone()[0]
+            linhas = duckdb.sql(f"SELECT count(*) FROM '{nome}'").fetchall()[0][0]
             envio.upload_file(namespace, "raw", nome, nome)
             log.info("Enviado raw/%s: %.0f MB, %d linhas", nome, local.stat().st_size / 1e6, linhas)
             log.info("Colunas: %s", [c[0] for c in duckdb.sql(f"DESCRIBE SELECT * FROM '{nome}'").fetchall()])

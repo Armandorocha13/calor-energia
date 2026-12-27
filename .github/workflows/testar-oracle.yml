@@ -1,0 +1,57 @@
+name: testar-oracle
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/testar-oracle.yml]
+permissions:
+  contents: read
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install oci
+      - name: Configurar chave
+        env:
+          OCI_USER: ${{ secrets.OCI_USER }}
+          OCI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
+          OCI_TENANCY: ${{ secrets.OCI_TENANCY }}
+          OCI_PRIVATE_KEY: ${{ secrets.OCI_PRIVATE_KEY }}
+        run: |
+          umask 077
+          mkdir -p ~/.oci
+          printf '%s\n' "$OCI_PRIVATE_KEY" > ~/.oci/key.pem
+          printf '[DEFAULT]\nuser=%s\nfingerprint=%s\ntenancy=%s\nregion=sa-saopaulo-1\nkey_file=%s\n' \
+            "$(echo "$OCI_USER" | tr -d '[:space:]')" "$(echo "$OCI_FINGERPRINT" | tr -d '[:space:]')" \
+            "$(echo "$OCI_TENANCY" | tr -d '[:space:]')" "$HOME/.oci/key.pem" > ~/.oci/config
+      - name: Testar envio
+        env:
+          OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
+        run: |
+          python - <<'PY'
+          import os, oci
+          from oci.signer import load_private_key_from_file
+          from cryptography.hazmat.primitives import serialization
+          import hashlib
+          cfg = oci.config.from_file()
+          chave = load_private_key_from_file(cfg["key_file"])
+          der = chave.public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
+          fp = ":".join(f"{b:02x}" for b in hashlib.md5(der).digest())
+          print("Chave no GitHub e a antiga (exposta)?", "SIM" if fp.startswith("0e:6d:3f") else "NAO")
+          print("Fingerprint do segredo confere com a chave?", "SIM" if fp == cfg["fingerprint"] else "NAO")
+          c = oci.object_storage.ObjectStorageClient(cfg)
+          ns = os.environ["OCI_NAMESPACE"].strip()
+          falhou = False
+          for bucket in ("landing", "raw", "curated"):
+              try:
+                  c.put_object(ns, bucket, "teste_conexao.txt", b"ok")
+                  print(bucket, "OK")
+              except oci.exceptions.ServiceError as e:
+                  falhou = True
+                  print(bucket, "FALHOU", e.status, e.code)
+          raise SystemExit(1 if falhou else 0)
+          PY
